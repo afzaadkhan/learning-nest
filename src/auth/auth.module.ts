@@ -5,6 +5,7 @@ import { PassportModule } from '@nestjs/passport';
 import { JwtModule } from '@nestjs/jwt';
 import { UsersModule } from 'src/users/users.module';
 import { JwtStrategy } from './jwt.strategy';
+import { PrismaModule } from 'src/prisma/prisma.module';
 
 @Module({
   controllers: [AuthController],
@@ -17,7 +18,8 @@ import { JwtStrategy } from './jwt.strategy';
       signOptions: {
       expiresIn: "1h"
 }
-    })
+    }),
+    PrismaModule
   
   ]
 })

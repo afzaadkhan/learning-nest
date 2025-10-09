@@ -6,6 +6,7 @@ import { LoginDto } from './dto/login.dto';
 import { AuthGuard } from '@nestjs/passport';
 import { RolesGuard } from './roles.guard';
 import { Roles } from './roles.decorator';
+import { CurrentUser } from './current-user.decorator';
 
 @Controller('auth')
 export class AuthController {
@@ -21,10 +22,25 @@ export class AuthController {
         return this.authService.Login(loginDto)
     }
 
-    @UseGuards(AuthGuard('jwt'), RolesGuard)
-    @Roles('USER')
+    @UseGuards(AuthGuard('jwt'))
     @Get('me')
-    getProfile(@Request() req){
-        return req.user;
+    getProfile(@CurrentUser() user : any){
+        return user;
+    }
+
+    @Post('refresh')
+    async refresh(
+        @Body('refresh_token') refreshToken: string,
+        @CurrentUser("id") userId : string
+    ){
+        return this.authService.refresh(userId , refreshToken)
+    }
+
+    @Post()
+    @UseGuards(AuthGuard("jwt"))
+    async logout(
+        @CurrentUser('id') userId : string,
+    ){
+        return this.authService.Logout(userId)
     }
 }
